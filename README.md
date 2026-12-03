@@ -10,6 +10,8 @@ A simple React and Vite defect-management application for exercising the full so
 - Responsive layout
 - Playwright functional and accessibility tests
 - Chromium, Firefox, and WebKit projects
+- HTML and JUnit XML reporting
+- GitHub Actions CI workflow
 
 ## Setup
 
@@ -39,8 +41,13 @@ npm run report       # Show the latest HTML report
 
 - `tests/defect-management.spec.js` — functional and accessibility scenarios
 - `playwright.config.js` — browser, report, trace, screenshot, and web-server configuration
-- `test-results/` — test artifacts
+- `.github/workflows/playwright.yml` — cross-browser CI execution
+- `test-results/` — test artifacts and JUnit XML
 - `playwright-report/` — generated HTML report
+
+## CI configuration
+
+GitHub Actions runs on pushes, pull requests, and manual dispatch. Configure `TEST_BASE_URL` as a repository secret when testing a deployed environment. Jira credentials are managed separately and must not be added to Playwright configuration or test files.
 
 ## React + Vite
 
