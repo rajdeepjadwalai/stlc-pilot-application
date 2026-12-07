@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
+  actions: read
 
 jobs:
   test:
@@ -18,6 +20,7 @@ jobs:
 
     env:
       TEST_BASE_URL: ${{ secrets.TEST_BASE_URL || 'http://127.0.0.1:4173' }}
+      GH_TOKEN: ${{ github.token }}
 
     steps:
       - name: Checkout repository
@@ -51,3 +54,18 @@ jobs:
             test-results/
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Comment Playwright results on pull request
+        if: github.event_name == 'pull_request' && always()
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          REPORT_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          ARTIFACT_URL="${REPORT_URL}/artifacts"
+          gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body "## Playwright test report
+
+**Status:** ${{ job.status }}
+**Run:** $REPORT_URL
+**HTML report and JUnit results:** $ARTIFACT_URL
+
+The report artifact contains the Playwright HTML report and JUnit XML."
