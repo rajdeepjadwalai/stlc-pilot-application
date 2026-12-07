@@ -62,10 +62,13 @@ jobs:
         run: |
           REPORT_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           ARTIFACT_URL="${REPORT_URL}/artifacts"
-          gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body "## Playwright test report
+          cat > pr-comment.md <<'EOF'
+          ## Playwright test report
 
-**Status:** ${{ job.status }}
-**Run:** $REPORT_URL
-**HTML report and JUnit results:** $ARTIFACT_URL
+          **Status:** ${{ job.status }}
+          **Run:** ${REPORT_URL}
+          **HTML report and JUnit results:** ${ARTIFACT_URL}
 
-The report artifact contains the Playwright HTML report and JUnit XML."
+          The report artifact contains the Playwright HTML report and JUnit XML.
+          EOF
+          gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body-file pr-comment.md
